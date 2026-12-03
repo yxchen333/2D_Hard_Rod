@@ -1,4 +1,7 @@
 #include"system.h"
+#include <cmath>
+#include <limits>
+#include <stdexcept>
 
 // 在 system.cpp 中实现析构函数
 System::~System() {
@@ -14,13 +17,29 @@ System::System()
 
 System::System(ifstream& initial)
 {
-	double r = 0;
-	double pp1;
-	double rl;//rod_length
-	double rr = 0.5;//rod_radius
-	double Routl;
-	initial >> Routl >> pp1 >> rl;
-	N = int(0.8* Routl* Routl* rl* rl* constants::pi/(constants::pi/4+ rl));
+    double pp1 = 0.0;
+    double rl = 0.0;
+    double rr = 0.5;
+    double Routl = 0.0;
+
+    if (!(initial >> Routl >> pp1 >> rl))
+    {
+        throw std::runtime_error("initial.txt must begin with outer-radius scale, inner/outer radius ratio, and rod length.");
+    }
+    if (!std::isfinite(Routl) || !std::isfinite(pp1) || !std::isfinite(rl) ||
+        Routl <= 0.0 || pp1 < 0.0 || pp1 >= 1.0 || rl <= 0.0)
+    {
+        throw std::runtime_error("initial.txt contains invalid geometry values.");
+    }
+
+    const double requested_particles =
+        0.75 * Routl * Routl * rl * rl * constants::pi / (constants::pi / 4.0 + rl);
+    if (!std::isfinite(requested_particles) || requested_particles < 1.0 ||
+        requested_particles > static_cast<double>(std::numeric_limits<int>::max()))
+    {
+        throw std::runtime_error("initial.txt produces an invalid particle count.");
+    }
+    N = static_cast<int>(requested_particles);
 	double pf_init = 0.02;
 	R_out = sqrt(N * (rl * 1 + constants::pi * 0.5 * 0.5) / (pf_init) / (constants::pi * (1 - pp1 * pp1)));
 	R_in = R_out * pp1;

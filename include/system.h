@@ -1,5 +1,6 @@
 
 #include"particles.h"
+#include <stdexcept>
 
 class System
 {
@@ -15,7 +16,10 @@ public:
 
 	void read_configuration(ifstream& config) {
 		//读取配置参数
-		config >> dump_filename >> target_timestep >> k_x_max >> k_theta_max >> P;
+		if (!(config >> dump_filename >> target_timestep >> k_x_max >> k_theta_max >> P))
+		{
+		    throw std::runtime_error("initial1.txt must contain dump filename, timestep, two spring constants, and pressure.");
+		}
 
 		cout << "FreeEnergyMode configuration:" << endl;
 		cout << "Dump file：" << dump_filename << endl;
@@ -36,8 +40,8 @@ public:
 	
 
 private:
-	RigidRod* particles;
-	int N;//方块的数量
+	RigidRod* particles = nullptr;
+	int N = 0;
 	double R_in;//系统的半径
 	double R_out;
 	double P = 0.3;//体系压强,npt相关
